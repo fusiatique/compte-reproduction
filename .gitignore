@@ -1,0 +1,12 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Brian2 standalone / cache output
+output/
+*_standalone/
+
+# Results
+figures/
+data/
