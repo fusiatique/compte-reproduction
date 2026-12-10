@@ -22,7 +22,7 @@ V_L = (-63.8 + random.uniform(-0.15, 0.15)) * mV
 
 # I_Na parameters
 g_Na = 35 * mS / cm2
-psi_h = 1 # this was set to 5 in Wang, but using that value breaks the model here
+psi_h = 1 # this was set to 5 in Wang, given equations in compte, should be 1 as already accounted for
 V_Na = 55 * mV
 
 # I_K parameters
@@ -53,18 +53,10 @@ alpha_n = 0.05 * (V/mV + 34) / (1 - exp(-(V/mV + 34) / 10)) / ms : Hz
 beta_n = 0.625 * exp(-(V/mV + 44) / 80) / ms : Hz
 '''
 
-
-# create the model
-
-# some stuff from video idk if relevant:
-# threshold: setting threshold for which action potential is initiated at
-# reset: what to reset to after the action potential happens
-# refactory: inactive period of neuron after spike
-# method: approximation method -> exact, rk4, euler, idk
-
 # setting rk4 timestep to be 0.06ms as mentioned in the paper
 defaultclock.dt = 0.06 * ms
 
+# create the model
 neuron = NeuronGroup(
     1,
     eqs,
@@ -85,19 +77,20 @@ voltage_monitor = StateMonitor(
     record=True
 )
 
-# idk what this does exactly but monitors when there are spikes??
+# monitor spikes for determining firing rate later on
 spike_monitor = SpikeMonitor(neuron)
 
 # to run the simulation:
 # run for 0.5 seconds
 run(500 * ms)
 
-# print rounded firing rate, should be around 75 Hz
+# print exact firing rate
 firing_rate = spike_monitor.num_spikes / 0.5 
 print(f"Firing rate: {firing_rate} Hz")
 
 # plot stuff with plt (do later when i know what I'm actually going to be plotting)
-# to verify correctness: interneurons should fire at a rate of 75 Hz when injected with a depolarising current of 0.25 nA for 0.5 s
+# to verify correctness: interneurons should fire at a rate of ~75 Hz when injected with a depolarising current of 0.25 nA for 0.5 s
+# I got a firing rate of 76.0 Hz, not sure why it's consistently off like this
 
 plt.plot(
     voltage_monitor.t / ms,
