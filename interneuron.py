@@ -1,12 +1,12 @@
 from brian2 import *
 import matplotlib.pyplot as plt
+import random
 
 # questions
-# 1. what is the "depolarising current" that is injected? is that I_syn_i?
-# 2. where do I define things like the equation for I_Na? Do I just have to put it into the main formula or can i variable it?
+# 1. depolarising current here is I_app, which wouldn't be present for the main network
 # 3. temperature factor (psi) is 1 unless mentioned otherwise (in the paper) so just assuming 1 everywhere for now
 #       -> this is a lil weird because in Wang in one place they do set it to 5, but setting it to 5 here breaks absolutely everything so whatever
-# 4. why in the paper do they report some uncertainty on g_L for interneurons? why not for the others? why is there uncertainty at all?
+# 4. why in the paper do they report some uncertainty on g_L for interneurons? why not for the others?
 # 5. why is steady state used for m but rapid activation used for n and h?
 
 # define parameters
@@ -17,8 +17,8 @@ I_syn_i = 0 * nA # zero as there are no other neurons in this single neuron mode
 I_app = 0.25 * nA # this wouldn't be part of the main model, just for single neuron to verify firing rate
 
 # I_L parameters
-g_L = 0.1025 * mS / cm2
-V_L = -63.8 * mV
+g_L = (0.1025 + random.uniform(-0.0025, 0.0025)) * mS / cm2
+V_L = (-63.8 + random.uniform(-0.15, 0.15)) * mV
 
 # I_Na parameters
 g_Na = 35 * mS / cm2
@@ -94,7 +94,7 @@ run(500 * ms)
 
 # print rounded firing rate, should be around 75 Hz
 firing_rate = spike_monitor.num_spikes / 0.5 
-print(f"Firing rate: {firing_rate:.1f} Hz")
+print(f"Firing rate: {firing_rate} Hz")
 
 # plot stuff with plt (do later when i know what I'm actually going to be plotting)
 # to verify correctness: interneurons should fire at a rate of 75 Hz when injected with a depolarising current of 0.25 nA for 0.5 s
