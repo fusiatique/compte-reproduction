@@ -36,6 +36,8 @@ pyramidal.g_KNa = 1.33*mS/cm**2
 
 pyramidal.Na = 9.5*mmolar
 
+pyramidal.g_sd = 1.75*uS
+
 net = Network(pyramidal)
 net.run(settle)
 monitor = StateMonitor(pyramidal, 'V_s', record=0)

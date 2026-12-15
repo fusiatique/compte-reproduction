@@ -1,5 +1,5 @@
 from brian2 import *
-from neuron_pyramidal import eqs_pyr, C_m, A_s, A_d, g_sd
+from neuron_pyramidal import eqs_pyr, C_m, A_s, A_d
 
 defaultclock.dt = 0.06*ms
 
@@ -27,6 +27,8 @@ pyr.g_KCa = 0.57*mS/cm**2
 pyr.g_KNa = 1.33*mS/cm**2
 
 pyr.Na = 9.5*mmolar
+
+pyr.g_sd = 1.75*uS
 
 mon = StateMonitor(pyr, ['V_s', 'V_d'], record=0)
 spikes = SpikeMonitor(pyr)
