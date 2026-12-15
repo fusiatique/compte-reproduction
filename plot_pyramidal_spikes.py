@@ -1,20 +1,40 @@
-"""Inject a current step into the soma of a pyramidal cell; plot spikes and firing rate."""
-from neuron_models import *
+"""Inject a current step into the dendrite of a pyramidal cell; plot spikes and firing rate."""
+from neuron_pyramidal import *
 import numpy as np
 
-I_inj = 0.25*nA        # step used in Compte et al. (2003), who report ~22 Hz
+I_step = 0.25*nA       # step used in Compte et al. (2003), who report ~22 Hz
 settle = 2000*ms       # let the cell reach rest first (not plotted)
 baseline = 100*ms
 step = 500*ms
 after = 200*ms
 
-defaultclock.dt = 0.02*ms
+defaultclock.dt = 0.06*ms
 
-# Use the mean leak parameters so the recorded cell is the "average" neuron
+# Single pyramidal cell with the same parameters as neuron_pyramidal_injection.py
+pyramidal = NeuronGroup(1, eqs_pyr, method='rk4')
 pyramidal.g_L = 0.0667*mS/cm**2
 pyramidal.V_L = -60.95*mV
-pyramidal.V_s = -65*mV
-pyramidal.V_d = -65*mV
+pyramidal.V_s = -76*mV
+pyramidal.V_d = -76*mV
+
+pyramidal.g_Na = 50*mS/cm**2
+pyramidal.V_Na = 55*mV
+pyramidal.phi_h = 4
+
+pyramidal.g_K = 10.5*mS/cm**2
+pyramidal.V_K = -100*mV
+pyramidal.phi_n = 4
+
+pyramidal.g_A = 1*mS/cm**2
+pyramidal.g_KS = 0.576*mS/cm**2
+pyramidal.g_NaP = 0.0686*mS/cm**2
+pyramidal.g_AR = 0.0257*mS/cm**2
+pyramidal.g_Ca = 0.43*mS/cm**2
+pyramidal.V_Ca = 120*mV
+pyramidal.g_KCa = 0.57*mS/cm**2
+pyramidal.g_KNa = 1.33*mS/cm**2
+
+pyramidal.Na = 9.5*mmolar
 
 net = Network(pyramidal)
 net.run(settle)
@@ -22,9 +42,9 @@ monitor = StateMonitor(pyramidal, 'V_s', record=0)
 net.add(monitor)
 
 net.run(baseline)
-pyramidal.I_syns = -I_inj   # I_syns is an outward current, so negative depolarises
+pyramidal.I_inj = I_step   # injected into the dendrite, as in neuron_pyramidal_injection.py
 net.run(step)
-pyramidal.I_syns = 0*nA
+pyramidal.I_inj = 0*nA
 net.run(after)
 
 # Time relative to step onset
@@ -45,7 +65,7 @@ fig, (ax_v, ax_f, ax_i) = plt.subplots(
 
 ax_v.plot(t, v, color=color, lw=1.2)
 ax_v.set_ylabel('Soma voltage (mV)')
-ax_v.set_title(f'Pyramidal cell, {I_inj/nA:g} nA step: {len(in_step)} spikes in '
+ax_v.set_title(f'Pyramidal cell, {I_step/nA:g} nA step: {len(in_step)} spikes in '
                f'{step/ms:.0f} ms = {mean_rate:.0f} Hz', loc='left')
 
 ax_f.plot(in_step[1:], inst_rate, 'o-', color=color, lw=2, ms=7)
@@ -55,7 +75,7 @@ ax_f.annotate(f'mean {mean_rate:.0f} Hz', (1, mean_rate), xycoords=('axes fracti
 ax_f.set_ylim(0, 1.15*max(inst_rate))
 ax_f.set_ylabel('1 / spike interval (Hz)')
 
-ax_i.plot(t, np.where((t >= 0) & (t < step/ms), I_inj/nA, 0), color=grey, lw=2)
+ax_i.plot(t, np.where((t >= 0) & (t < step/ms), I_step/nA, 0), color=grey, lw=2)
 ax_i.set_ylabel('Injected (nA)')
 ax_i.set_xlabel('Time from current onset (ms)')
 
