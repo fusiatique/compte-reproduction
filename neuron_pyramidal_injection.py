@@ -1,6 +1,7 @@
 from brian2 import *
 from neuron_pyramidal import eqs_pyr, C_m, A_s, A_d, g_sd
 
+# default clock from paper
 defaultclock.dt = 0.06*ms
 
 pyr = NeuronGroup(1, eqs_pyr, method='rk4', threshold='V_s > 0*mV', refractory='V_s > 0*mV')
