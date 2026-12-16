@@ -5,7 +5,7 @@ import random
 # setting rk4 timestep to be 0.06ms as mentioned in the paper
 defaultclock.dt = 0.06*ms
 
-interneuron = NeuronGroup(1, eqs_int, method='rk4', threshold='V > 0*mV', refractory=2*ms)
+interneuron = NeuronGroup(1, eqs_int, method='rk4', threshold='V > 0*mV', refractory='V > 0*mV')
 interneuron.g_L = (0.1025 + random.uniform(-0.0025, 0.0025))*mS/cm**2
 interneuron.V_L = (-63.8 + random.uniform(-0.15, 0.15))*mV
 interneuron.V = -65*mV
