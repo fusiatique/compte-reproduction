@@ -1,4 +1,5 @@
 from brian2 import *
+import random
 
 # questions
 # 1. depolarising current here is I_inj, which wouldn't be present for the main network
@@ -38,3 +39,25 @@ I_syn_i : amp
 
 I_inj : amp
 '''
+
+
+def make_interneuron(N=1):
+    """Create N interneurons with the parameters from Compte et al. (2003)."""
+    inh = NeuronGroup(N, eqs_int, method='rk4', threshold='V > 0*mV', refractory='V > 0*mV',
+                      namespace={'C_m': C_m, 'A_i': A_i})  # constants travel with the group
+    inh.g_L = [0.1025 + random.uniform(-0.0025, 0.0025) for _ in range(N)]*mS/cm**2
+    inh.V_L = [-63.8 + random.uniform(-0.15, 0.15) for _ in range(N)]*mV
+    inh.V = -65*mV
+
+    inh.g_Na = 35*mS/cm**2
+    inh.V_Na = 55*mV
+    inh.psi_h = 1   # follow main paper's parameter setting, not Wang's
+
+    inh.g_K = 9*mS/cm**2
+    inh.V_K = -90*mV
+    inh.psi_n = 1
+
+    # start h and n at their steady state values
+    inh.h = inh.alpha_h/(inh.alpha_h + inh.beta_h)
+    inh.n = inh.alpha_n/(inh.alpha_n + inh.beta_n)
+    return inh

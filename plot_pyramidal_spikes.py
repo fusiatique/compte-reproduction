@@ -11,30 +11,7 @@ after = 200*ms
 defaultclock.dt = 0.06*ms
 
 # Single pyramidal cell with the same parameters as neuron_pyramidal_injection.py
-pyramidal = NeuronGroup(1, eqs_pyr, method='rk4')
-pyramidal.g_L = 0.0667*mS/cm**2
-pyramidal.V_L = -60.95*mV
-pyramidal.V_s = -76*mV
-pyramidal.V_d = -76*mV
-
-pyramidal.g_Na = 50*mS/cm**2
-pyramidal.V_Na = 55*mV
-pyramidal.phi_h = 4
-
-pyramidal.g_K = 10.5*mS/cm**2
-pyramidal.V_K = -100*mV
-pyramidal.phi_n = 4
-
-pyramidal.g_A = 1*mS/cm**2
-pyramidal.g_KS = 0.576*mS/cm**2
-pyramidal.g_NaP = 0.0686*mS/cm**2
-pyramidal.g_AR = 0.0257*mS/cm**2
-pyramidal.g_Ca = 0.43*mS/cm**2
-pyramidal.V_Ca = 120*mV
-pyramidal.g_KCa = 0.57*mS/cm**2
-pyramidal.g_KNa = 1.33*mS/cm**2
-
-pyramidal.Na = 9.5*mmolar
+pyramidal = make_pyramidal()
 
 net = Network(pyramidal)
 net.run(settle)

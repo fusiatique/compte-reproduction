@@ -1,27 +1,10 @@
 from brian2 import *
-from interneuron import eqs_int, C_m, A_i
-import random
+from interneuron import make_interneuron
 
 # setting rk4 timestep to be 0.06ms as mentioned in the paper
 defaultclock.dt = 0.06*ms
 
-interneuron = NeuronGroup(1, eqs_int, method='rk4', threshold='V > 0*mV', refractory='V > 0*mV')
-interneuron.g_L = (0.1025 + random.uniform(-0.0025, 0.0025))*mS/cm**2
-interneuron.V_L = (-63.8 + random.uniform(-0.15, 0.15))*mV
-interneuron.V = -65*mV
-
-interneuron.g_Na = 35*mS/cm**2
-interneuron.V_Na = 55*mV
-interneuron.psi_h = 1   # follow main paper's parameter setting, not Wang's
-
-interneuron.g_K = 9*mS/cm**2
-interneuron.V_K = -90*mV
-interneuron.psi_n = 1
-
-# start h and n at their steady state values
-interneuron.h = interneuron.alpha_h/(interneuron.alpha_h + interneuron.beta_h)
-interneuron.n = interneuron.alpha_n/(interneuron.alpha_n + interneuron.beta_n)
-
+interneuron = make_interneuron()
 interneuron.I_syn_i = 0*nA   # zero as there are no other neurons in this single neuron model, see paper for how this should be modelled
 
 mon = StateMonitor(interneuron, 'V', record=0)
