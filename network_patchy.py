@@ -52,4 +52,10 @@ S_II = Synapses(intr, intr, model='''w : siemens
 S_II.connect(i=II_pre, j=II_post)
 S_II.w = 0.165*nS
 
-run(10*second)
+spk_pyr = SpikeMonitor(pyr)
+
+run(1*second)
+
+t = spk_pyr.t
+
+plot(spk_pyr.t/ms, spk_pyr.i, '.k'); show()
