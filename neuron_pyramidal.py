@@ -65,8 +65,15 @@ I_AR = g_AR*h_inf_AR*(V_d - V_K)   : amp/meter**2
 g_AR : siemens/meter**2
 h_inf_AR = 1/(1 + exp((V_d + 75*mV)/(4*mV))) : 1
 
-I_syns : amp
-I_synd : amp
+I_syns = g_GABA*(V_s + 70*mV) : amp
+g_GABA : siemens
+
+I_synd = (g_AMPA + g_NMDA)*(V_d - 0*mV) : amp
+g_AMPA : siemens
+g_NMDA : siemens
+ds_AMPA/dt = (3.48/ms)/(1 + exp(-(V_s - 20*mV)/(2*mV))) - s_AMPA/(2*ms) : 1
+ds_NMDA/dt = (0.5/ms)*x_NMDA*(1 - s_NMDA) - s_NMDA/(100*ms) : 1
+dx_NMDA/dt = (3.48/ms)/(1 + exp(-(V_s - 20*mV)/(2*mV))) - x_NMDA/(2*ms) : 1
 
 g_sd : siemens
 

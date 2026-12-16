@@ -33,7 +33,12 @@ beta_h = 5 / (1 + exp(-(V/mV + 28) / 10)) / ms : Hz
 alpha_n = 0.05 * (V/mV + 34) / (1 - exp(-(V/mV + 34) / 10)) / ms : Hz
 beta_n = 0.625 * exp(-(V/mV + 44) / 80) / ms : Hz
 
-I_syn_i: amp
+I_syn_i = (g_AMPA + g_NMDA)*(V - 0*mV) + g_GABA*(V + 70*mV) : amp
+g_AMPA : siemens
+g_NMDA : siemens
+g_GABA : siemens
+ds_GABA/dt = (1/ms)/(1 + exp(-(V - 20*mV)/(2*mV))) - s_GABA/(10*ms) : 1
+
 I_app: amp
 '''
 
