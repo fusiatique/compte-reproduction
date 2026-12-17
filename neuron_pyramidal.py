@@ -2,7 +2,6 @@ from brian2 import *
 C_m = 1*uF/cm**2
 A_s = 0.015*mm**2
 A_d = 0.035*mm**2
-g_sd = 1.75*uS
 
 eqs_pyr = '''
 dV_s/dt = (-A_s*(I_L + I_Na + I_K + I_A + I_KS + I_KNa) - I_syns - g_sd*(V_s - V_d))/(C_m * A_s) : volt
@@ -69,5 +68,38 @@ h_inf_AR = 1/(1 + exp((V_d + 75*mV)/(4*mV))) : 1
 I_syns : amp
 I_synd : amp
 
+g_sd : siemens
+
 I_inj : amp
 '''
+
+def make_pyramidal(N=1):
+    """Create N pyramidal cells with the parameters from Compte et al. (2003)."""
+    pyr = NeuronGroup(N, eqs_pyr, method='rk4', threshold='V_s > 0*mV', refractory='V_s > 0*mV',
+                      namespace={'C_m': C_m, 'A_s': A_s, 'A_d': A_d})  # constants travel with the group
+    # the paper's ± is the standard deviation of a cell-to-cell random variation
+    pyr.g_sd = '(1.75 + 0.1*randn())*uS'
+    pyr.g_L = 0.0667*mS/cm**2
+    pyr.V_L = '(-60.95 + 0.3*randn())*mV'
+    pyr.V_s = -76*mV
+    pyr.V_d = -76*mV
+
+    pyr.g_Na = 50*mS/cm**2
+    pyr.V_Na = 55*mV
+    pyr.phi_h = 4
+
+    pyr.g_K = 10.5*mS/cm**2
+    pyr.V_K = -100*mV
+    pyr.phi_n = 4
+
+    pyr.g_A = 1*mS/cm**2
+    pyr.g_KS = 0.576*mS/cm**2
+    pyr.g_NaP = 0.0686*mS/cm**2
+    pyr.g_AR = 0.0257*mS/cm**2
+    pyr.g_Ca = 0.43*mS/cm**2
+    pyr.V_Ca = 120*mV
+    pyr.g_KCa = 0.57*mS/cm**2
+    pyr.g_KNa = 1.33*mS/cm**2
+
+    pyr.Na = 9.5*mmolar
+    return pyr
